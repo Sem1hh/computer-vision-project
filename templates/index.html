@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Yapay Zeka Meyve Sınıflandırma</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 30px; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        
+        /* Sayfayı iki sütuna bölmek için Flexbox kullanıyoruz */
+        .dashboard { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+        .card { background-color: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 450px; }
+        
+        /* Sol Panel Tasarımları */
+        input[type="file"] { margin: 15px 0; border: 2px dashed #bdc3c7; padding: 15px; width: 90%; border-radius: 8px; cursor: pointer; }
+        button { width: 100%; padding: 12px; font-size: 16px; background-color: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+        .result { margin-top: 20px; padding: 15px; font-size: 20px; font-weight: bold; color: #27ae60; background-color: #eafaf1; border-radius: 8px; text-align: center; border: 1px solid #2ecc71;}
+        .error { color: #e74c3c; margin-top: 15px; text-align: center; font-weight: bold; }
+        
+        /* Yüklenen Fotoğrafın Çerçevesi */
+        .uploaded-img { width: 100%; max-height: 250px; object-fit: contain; border-radius: 8px; margin-top: 20px; border: 1px solid #ecf0f1; background-color: #fafafa; padding: 5px; }
+
+        /* Sağ Panel (Tablo) Tasarımları */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background-color: #f8f9fa; color: #34495e; font-size: 16px; }
+        tr:hover { background-color: #f1f2f6; }
+        .badge { background-color: #e74c3c; color: white; padding: 5px 10px; border-radius: 20px; font-size: 14px; font-weight: bold; float: right; }
+        .badge-active { background-color: #2ecc71; } /* Sayı 0'dan büyükse yeşil olsun */
+    </style>
+</head>
+<body>
+
+    <h1>🍎 Akıllı Meyve Sınıflandırma Sistemi</h1>
+
+    <div class="dashboard">
+        
+        <div class="card">
+            <h2 style="margin-top:0; color:#34495e; text-align:center;">Analiz Paneli</h2>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" accept="image/*" required>
+                <button type="submit">Fotoğrafı Analiz Et</button>
+            </form>
+            
+            {% if tahmin_sonucu %}
+                <div class="result">🎯 {{ tahmin_sonucu }}</div>
+            {% endif %}
+            
+            {% if hata %}
+                <div class="error">{{ hata }}</div>
+            {% endif %}
+
+            {% if yuklenen_resim %}
+                <h4 style="text-align:center; color:#7f8c8d; margin-bottom:5px;">İncelenen Fotoğraf</h4>
+                <img src="{{ yuklenen_resim }}" alt="Yüklenen Meyve" class="uploaded-img">
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0; color:#34495e; text-align:center;">📊 Sınıflandırma İstatistikleri</h2>
+            <p style="color:#7f8c8d; font-size:14px; text-align:center;">Sistemin başarıyla tanımladığı meyveler</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Meyve Sınıfı</th>
+                        <th>Adet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if toplam == 0 %}
+                    <tr>
+                        <td colspan="2" style="text-align:center; color:#95a5a6; padding: 20px;">
+                            <em>Henüz tespit edilen bir meyve yok.</em>
+                        </td>
+                    </tr>
+                    {% else %}
+                        {% for meyve, sayi in sayaclar.items() %}
+                            {% if sayi > 0 %}
+                            <tr>
+                                <td><strong>{{ meyve }}</strong></td>
+                                <td>
+                                    <span class="badge badge-active">{{ sayi }}</span>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>
